@@ -1,19 +1,19 @@
 {
-  "updatedAt": "2026-11-21T09:58:58.239Z",
+  "updatedAt": "2026-11-22T18:43:26.013Z",
   "server": {
     "foundedDisplay": "июль 2026",
-    "totalMembers": 26,
+    "totalMembers": 28,
     "totalMessages": 5227,
     "totalVoiceHours": 0,
     "totalLinks": 521,
-    "onlineNow": 8
+    "onlineNow": 18
   },
   "members": [
     {
       "name": "neokir26",
-      "role": "🪪𝐂𝐚𝐫𝐝 𝐋𝐯𝐥-𝟑",
-      "roleColor": "#1f8b4c",
-      "rolePosition": 10,
+      "role": "𝐈𝐧𝐯𝐨𝐥𝐯𝐞𝐝",
+      "roleColor": "#0f0f13",
+      "rolePosition": 7,
       "messages": 1723,
       "voice": 0,
       "avatar": "NEOKIR26",
@@ -40,7 +40,7 @@
       "voice": 0,
       "avatar": "ВТОРНИК ✿",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1372996495858733077/a72b0f179ed52a4bf4783d5ed461f6db.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "! moonlit",
@@ -73,7 +73,7 @@
       "voice": 0,
       "avatar": "СЁМА",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1140620558447423578/5f66119e76a0e6d1c10ae78896004dab.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "𝟐𝟎 𝐅𝐏𝐒 𝐌𝐎𝐍𝐒𝐓𝐑",
@@ -95,7 +95,7 @@
       "voice": 0,
       "avatar": "ЗАТЕМ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1465048448998047745/b9a3f4aae979b6c2eff06c9ca8460ee4.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "чай",
@@ -128,7 +128,7 @@
       "voice": 0,
       "avatar": "ZXC_ARBUZIK",
       "avatarUrl": "https://cdn.discordapp.com/avatars/931535678347558913/d029f0fa1201485aab1bd1e2ec7482ff.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "PARADIMETILOMINOBENZALDEGIT",
@@ -150,7 +150,7 @@
       "voice": 0,
       "avatar": "НЕ МАТВЕЙ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1520870158300872956/1f58968f1b6096153cdec0dc1fb5b9a6.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "артем",
@@ -161,7 +161,7 @@
       "voice": 0,
       "avatar": "АРТЕМ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1520854611530092614/0c5f6aa98d6a2237ea733c4848b5b12a.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "Barracuda",
@@ -183,7 +183,7 @@
       "voice": 0,
       "avatar": "СВИН ТОЛСТЯК",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1346967336795504671/d36b5140e08abd70a8b0e259bfbd95d6.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "milediana",
@@ -271,7 +271,7 @@
       "voice": 0,
       "avatar": "ARTEMIKS249",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1523690410814210192/ee60105c6c91226a54d5fdb93b928ec4.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "Thomas Thomas",
@@ -294,6 +294,28 @@
       "avatar": "XJDWVLZURLPGJSLPVYA",
       "avatarUrl": "https://cdn.discordapp.com/embed/avatars/4.png",
       "online": false
+    },
+    {
+      "name": "Freeze",
+      "role": "Участник",
+      "roleColor": null,
+      "rolePosition": 0,
+      "messages": 0,
+      "voice": 0,
+      "avatar": "FREEZE",
+      "avatarUrl": "https://cdn.discordapp.com/avatars/235095629846675458/a_6e7b098090a83bf3c142fc76762306fa.gif?size=64",
+      "online": true
+    },
+    {
+      "name": "Felonis",
+      "role": "Участник",
+      "roleColor": null,
+      "rolePosition": 0,
+      "messages": 0,
+      "voice": 0,
+      "avatar": "FELONIS",
+      "avatarUrl": "https://cdn.discordapp.com/avatars/1097945609916403865/00eed12dce8c8bb5af4acb4b5fda1c45.png?size=64",
+      "online": true
     }
   ]
 }
