@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-05T17:14:44.586Z",
+  "updatedAt": "2026-12-05T17:20:24.428Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
     "totalMessages": 5232,
     "totalVoiceHours": 0,
     "totalLinks": 522,
-    "onlineNow": 11
+    "onlineNow": 13
   },
   "members": [
     {
@@ -128,7 +128,7 @@
       "voice": 0,
       "avatar": "ZXC_ARBUZIK",
       "avatarUrl": "https://cdn.discordapp.com/avatars/931535678347558913/c138e979f89dc0029ba7d4e06595628a.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "PARADIMETILOMINOBENZALDEGIT",
@@ -194,7 +194,7 @@
       "voice": 0,
       "avatar": "MILEDIANA",
       "avatarUrl": "https://cdn.discordapp.com/avatars/430827331351871519/8230909996810db43fd4bd8fea2ce04a.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "Гоша",
