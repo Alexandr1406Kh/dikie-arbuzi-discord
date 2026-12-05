@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-05T16:12:52.805Z",
+  "updatedAt": "2026-12-05T17:00:51.922Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
@@ -128,7 +128,7 @@
       "voice": 0,
       "avatar": "ZXC_ARBUZIK",
       "avatarUrl": "https://cdn.discordapp.com/avatars/931535678347558913/c138e979f89dc0029ba7d4e06595628a.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "PARADIMETILOMINOBENZALDEGIT",
@@ -139,7 +139,7 @@
       "voice": 0,
       "avatar": "PARADIMETILOMINOBENZALDEGIT",
       "avatarUrl": "https://cdn.discordapp.com/avatars/590583206177407016/ff9ba54c22e84a802c7662c3bd296347.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "НЕ матвей",
@@ -161,7 +161,7 @@
       "voice": 0,
       "avatar": "АРТЕМ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1520854611530092614/0c5f6aa98d6a2237ea733c4848b5b12a.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "Barracuda",
@@ -238,7 +238,7 @@
       "voice": 0,
       "avatar": "МАКС",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1410670158208569505/c6d8e6a1e8c15ae5566ad91e0629c7b9.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "Тимурик",
