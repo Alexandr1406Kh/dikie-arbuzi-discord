@@ -3061,10 +3061,11 @@
     }
 
           // Отправляем жалобу в Firebase для создания поста в форуме Appeal и диалога
-         const proofVal = document.getElementById('evidence')?.value.trim() || '';
+          const isAnonChecked = Boolean(document.getElementById('anonReportCheck')?.checked);
+          const proofVal = document.getElementById('evidence')?.value.trim() || '';
           const appealPayload = {
-            authorId: isAnon ? null : (currentUserId || null),
-            authorName: isAnon ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
+            authorId: isAnonChecked ? null : (currentUserId || null),
+            authorName: isAnonChecked ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
             target: playerNick,
             reason: reason,
             description: description,
