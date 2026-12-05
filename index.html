@@ -3084,6 +3084,8 @@
       const trigText = (document.getElementById('reasonTrigger')?.textContent || '').trim();
       const reason = (document.getElementById('reasonInput')?.value || document.getElementById('reason')?.value || (trigText && trigText !== 'Выберите причину' ? trigText : '')).trim();
       const description = (document.getElementById('description')?.value || document.querySelector('#reportForm textarea')?.value || '').trim();
+      const evidence = (document.getElementById('evidence')?.value || '').trim();
+      const isAnon = Boolean(document.getElementById('anonReportCheck')?.checked);
 
       if (!playerNick || !reason || !description) {
         if (typeof showStatus === 'function') showStatus('error', 'Заполните все обязательные поля (*)');
