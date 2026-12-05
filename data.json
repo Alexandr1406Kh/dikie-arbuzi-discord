@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-05T20:20:35.848Z",
+  "updatedAt": "2026-12-05T20:29:34.277Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
-    "totalMessages": 5235,
+    "totalMessages": 5237,
     "totalVoiceHours": 0,
     "totalLinks": 522,
     "onlineNow": 15
@@ -58,7 +58,7 @@
       "role": "Играл в GTA6",
       "roleColor": "#e91e63",
       "rolePosition": 16,
-      "messages": 387,
+      "messages": 389,
       "voice": 0,
       "avatar": "ПИСКАРЬ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1511730101832781922/0362ff3f1e65ee4d471942762fad49bc.png?size=64",
