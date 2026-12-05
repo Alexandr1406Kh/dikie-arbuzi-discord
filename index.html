@@ -1742,9 +1742,106 @@
       border-color: rgba(239, 68, 68, 0.5);
       color: #f87171;
     }
+        /* ========== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКОВ И ВОЛНА ФЛАГА ========== */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-switch-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s, transform 0.15s;
+    }
+
+    .lang-switch-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: #fff;
+    }
+
+    .lang-switch-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Полноэкранная волна с флагом Беларуси */
+    #flagWaveOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      pointer-events: none;
+      clip-path: circle(0px at 90% 30px);
+      opacity: 0;
+      display: flex;
+    }
+
+    #flagWaveOverlay.animating {
+      opacity: 1;
+      animation: flagSweepWave 0.85s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    /* Левая вертикальная полоса с белорусским орнаментом */
+    .by-ornament {
+      width: 11%;
+      min-width: 54px;
+      height: 100%;
+      background-color: #fff;
+      background-image:
+        linear-gradient(45deg, #d22730 25%, transparent 25%),
+        linear-gradient(-45deg, #d22730 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #d22730 75%),
+        linear-gradient(-45deg, transparent 75%, #d22730 75%);
+      background-size: 28px 28px;
+      background-position: 0 0, 0 14px, 14px -14px, -14px 0;
+      border-right: 3px solid #d22730;
+      flex-shrink: 0;
+    }
+
+    /* Основное полотно (красная верхняя 2/3 и зелёная нижняя 1/3) */
+    .by-stripes {
+      flex: 1;
+      height: 100%;
+      background: linear-gradient(
+        to bottom,
+        #d22730 0%,
+        #d22730 66.66%,
+        #009739 66.66%,
+        #009739 100%
+      );
+    }
+
+    @keyframes flagSweepWave {
+      0% {
+        clip-path: circle(0px at var(--wave-x, 85%) var(--wave-y, 32px));
+        opacity: 1;
+      }
+      48% {
+        clip-path: circle(155vmax at var(--wave-x, 85%) var(--wave-y, 32px));
+        opacity: 1;
+      }
+      100% {
+        clip-path: circle(155vmax at var(--wave-x, 85%) var(--wave-y, 32px));
+        opacity: 0;
+      }
+    }
+
   </style>
 </head>
 <body>
+    <div id="flagWaveOverlay" aria-hidden="true">
+    <div class="by-ornament"></div>
+    <div class="by-stripes"></div>
+  </div>
+
   <!-- LOADER -->
   <div id="loader">
     <div class="watermelon-wrap" id="wmWrap">
@@ -1808,10 +1905,16 @@
             <span>Панель сервера</span>
           </div>
         </div>
-        <div class="user-chip" id="userChip" title="Сменить аккаунт">
-          <div class="user-avatar" id="userAvatar">?</div>
-          <span id="userName">Гость</span>
-        </div>
+           <div class="header-actions">
+          <button type="button" class="lang-switch-btn" id="langSwitchBtn" title="Змяніць мову / Сменить язык">
+            <span id="langFlagIcon">🇷🇺</span>
+            <span id="langCodeLabel">RU</span>
+          </button>
+          <div class="user-chip" id="userChip" title="Сменить аккаунт">
+            <div class="user-avatar" id="userAvatar">?</div>
+            <span id="userName">Гость</span>
+          </div>
+             </div>
       </div>
     </header>
 
@@ -2382,7 +2485,7 @@
               oldReports.forEach(r => {
                 if (r && r.authorId === currentUserId) {
                   const uniqueKey = 'rep_' + (r.id || (r.target + '_' + r.date));
-                  const alreadyExists = combinedList.some(item => item.target === r.target && item.date === r.date);
+                   const alreadyExists = combinedList.some(item => item.target === r.target && item.description === r.description);
                   if (!alreadyExists && !hiddenSet.has(uniqueKey)) {
                     combinedList.push({ uniqueKey, isAppeal: false, ...r });
                   }
@@ -3244,6 +3347,118 @@
 
     // Start
     runLoader();
+        // ========== ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (RU / BY) С ВОЛНОЙ ФЛАГА ==========
+    const BY_DICTIONARY = {
+      'Панель сервера': 'Панэль сервера',
+      'Статистика': 'Статыстыка',
+      'Репорт': 'Рэпарт',
+      'Кликер ❄': 'Клікер ❄',
+      'Профиль': 'Профіль',
+      'Основан': 'Заснаваны',
+      'Участников': 'Удзельнікаў',
+      'Всего сообщений': 'Усяго паведамленняў',
+      'Голосовые часы': 'Галасавыя гадзіны',
+      'Онлайн сейчас': 'Зараз у сетцы',
+      'Отправлено ссылок': 'Адпраўлена спасылак',
+      'Участники сервера': 'Удзельнікі сервера',
+      'Участник': 'Удзельнік',
+      'Сообщений': 'Паведамленняў',
+      'Роль': 'Роля',
+      'В сети': 'У сетцы',
+      'Не в сети': 'Не ў сетцы',
+      'Подать жалобу на игрока': 'Падаць скаргу на гульца',
+      'Ник игрока *': 'Нік гульца *',
+      'Причина жалобы *': 'Прычына скаргі *',
+      'Описание ситуации *': 'Апісанне сітуацыі *',
+      'Доказательства (ссылки)': 'Доказы (спасылкі)',
+      'Отправить анонимно': 'Адправіць ананімна',
+      'Ваш ник и тег Discord не будут показаны администрации': 'Ваш нік і тэг Discord не будуць паказаны адміністрацыі',
+      'Отправить жалобу': 'Адправіць скаргу',
+      'Кликов за сессию': 'Клікаў за сэсію',
+      'в этом заходе': 'у гэтым заходзе',
+      'Всего кликов': 'Усяго клікаў',
+      'за всё время': 'за ўвесь час',
+      'Рекорд за сессию': 'Рэкорд за сэсію',
+      'максимум игрока': 'рэкорд гульца',
+      '🏆 Топ сервера всего': '🏆 Агульны топ сервера',
+      '⚡ Топ за сессию': '⚡ Топ за сэсію',
+      'Отправлено сообщений': 'Адпраўлена паведамленняў',
+      'на сервере': 'на серверы',
+      'в войсах': 'у войсах',
+      'в зимнем кликере': 'у зімовым клікеры',
+      'лучший заход': 'лепшы заход',
+      'Никого не найдено': 'Нікога не знойдзена'
+    };
+
+    const RU_DICTIONARY = Object.fromEntries(
+      Object.entries(BY_DICTIONARY).map(([ru, by]) => [by, ru])
+    );
+
+    let currentLang = localStorage.getItem('arbuz_site_lang') || 'ru';
+
+    function applyPageLanguage(targetLang) {
+      const dict = targetLang === 'by' ? BY_DICTIONARY : RU_DICTIONARY;
+
+      // Проходим по всем текстовым элементам страницы и переводим совпадения
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null);
+      let node;
+      while ((node = walker.nextNode())) {
+        const raw = node.nodeValue;
+        const trimmed = raw.trim();
+        if (trimmed && dict[trimmed]) {
+          node.nodeValue = raw.replace(trimmed, dict[trimmed]);
+        }
+      }
+
+      // Переводим placeholder у полей ввода
+      const searchInp = document.getElementById('searchInput');
+      if (searchInp) {
+        searchInp.placeholder = targetLang === 'by' ? 'Пошук удзельніка па ніку...' : 'Поиск участника по нику...';
+      }
+
+      // Обновляем кнопку в шапке
+      const flagIcon = document.getElementById('langFlagIcon');
+      const codeLabel = document.getElementById('langCodeLabel');
+      if (flagIcon) flagIcon.textContent = targetLang === 'by' ? '🇧🇾' : '🇷🇺';
+      if (codeLabel) codeLabel.textContent = targetLang === 'by' ? 'BY' : 'RU';
+    }
+
+    const langBtn = document.getElementById('langSwitchBtn');
+    const waveOverlay = document.getElementById('flagWaveOverlay');
+
+    if (langBtn && waveOverlay) {
+      // При загрузке страницы сразу применяем сохранённый язык без анимации
+      if (currentLang === 'by') {
+        setTimeout(() => applyPageLanguage('by'), 400);
+      }
+
+      langBtn.addEventListener('click', () => {
+        const rect = langBtn.getBoundingClientRect();
+        const originX = Math.round(rect.left + rect.width / 2) + 'px';
+        const originY = Math.round(rect.top + rect.height / 2) + 'px';
+
+        waveOverlay.style.setProperty('--wave-x', originX);
+        waveOverlay.style.setProperty('--wave-y', originY);
+
+        waveOverlay.classList.remove('animating');
+        void waveOverlay.offsetWidth; // Сброс анимации для повторного запуска
+        waveOverlay.classList.add('animating');
+
+        const nextLang = currentLang === 'ru' ? 'by' : 'ru';
+        currentLang = nextLang;
+        localStorage.setItem('arbuz_site_lang', nextLang);
+
+        // В пике пролёта флага (на 380 мс) незаметно меняем язык всего интерфейса
+        setTimeout(() => {
+          applyPageLanguage(nextLang);
+        }, 380);
+
+        setTimeout(() => {
+          waveOverlay.classList.remove('animating');
+        }, 900);
+      });
+    }
+
   </script>
 </body>
 </html>
