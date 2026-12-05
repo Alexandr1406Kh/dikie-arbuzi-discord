@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-05T17:05:25.391Z",
+  "updatedAt": "2026-12-05T17:14:44.586Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
     "totalMessages": 5232,
     "totalVoiceHours": 0,
     "totalLinks": 522,
-    "onlineNow": 13
+    "onlineNow": 11
   },
   "members": [
     {
@@ -106,7 +106,7 @@
       "voice": 0,
       "avatar": "ЧАЙ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1530272711597625561/ca0e9a2d35fb09e69b7457ad963e7fb1.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "Кошкомальчик",
@@ -172,7 +172,7 @@
       "voice": 0,
       "avatar": "BARRACUDA",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1271118879485071394/36e921e1a1fbe164db71dadae99a7bf3.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "Свин толстяк",
