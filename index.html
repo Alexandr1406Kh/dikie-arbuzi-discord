@@ -2304,7 +2304,7 @@
           return [];
         }
       }
-           let lastKnownMsgTotal = -1;
+                let lastKnownMsgTotal = -1;
       const expandedAppeals = new Set();
 
       async function renderMyReports() {
@@ -2312,44 +2312,63 @@
         const drawer = document.getElementById('myReportsDrawer');
         if (!drawer || !currentUserId) return;
 
-        let list = [];
+        const baseUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app';
+        let combinedList = [];
         let msgCount = 0;
-        try {
-          const appUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json?t=' + Date.now();
-          const res = await fetch(appUrl);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && typeof data === 'object') {
-              list = Object.entries(data)
-                .map(([id, val]) => ({ id, ...val }))
-                .filter(r => r && r.authorId === currentUserId)
-                .reverse();
 
-              list.forEach(r => {
-                if (r.messages) msgCount += Object.keys(r.messages).length;
+        // 1. Загружаем новые жалобы из форум-канала Appeal (с диалогами)
+        try {
+          const appRes = await fetch(baseUrl + '/appeals.json?t=' + Date.now());
+          if (appRes.ok) {
+            const appData = await appRes.json();
+            if (appData && typeof appData === 'object') {
+              Object.entries(appData).forEach(([id, val]) => {
+                if (val && val.authorId === currentUserId) {
+                  combinedList.push({ id, isAppeal: true, ...val });
+                  if (val.messages) msgCount += Object.keys(val.messages).length;
+                }
               });
             }
           }
         } catch (e) {}
 
-        // Если пришло новое сообщение в ветку — проигрываем мягкий звук уведомления
+        // 2. Подгружаем старые жалобы из канала #reports (чтобы история не пропадала)
+        try {
+          const repRes = await fetch(baseUrl + '/reports.json?t=' + Date.now());
+          if (repRes.ok) {
+            const oldReports = await repRes.json();
+            if (Array.isArray(oldReports)) {
+              oldReports.forEach(r => {
+                if (r && r.authorId === currentUserId) {
+                  const alreadyExists = combinedList.some(item => item.target === r.target && item.date === r.date);
+                  if (!alreadyExists) {
+                    combinedList.push({ isAppeal: false, ...r });
+                  }
+                }
+              });
+            }
+          }
+        } catch (e) {}
+
+        combinedList.reverse();
+
         if (lastKnownMsgTotal !== -1 && msgCount > lastKnownMsgTotal) {
           playNotifySound();
         }
         lastKnownMsgTotal = msgCount;
 
-        if (countEl) countEl.textContent = list.length;
+        if (countEl) countEl.textContent = combinedList.length;
 
-        if (!list.length) {
+        if (!combinedList.length) {
           drawer.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;padding:12px;">У вас пока нет поданных жалоб</div>';
           return;
         }
 
-        drawer.innerHTML = list.map(r => {
+        drawer.innerHTML = combinedList.map(r => {
           const status = r.verdict || 'pending';
           const statusLabel = status === 'approved' ? 'APPROVED' : (status === 'rejected' ? 'REJECTED' : 'PENDING');
           const msgsArr = r.messages ? Object.values(r.messages) : [];
-          const isOpen = expandedAppeals.has(r.id) ? 'expanded' : '';
+          const isOpen = (r.isAppeal && expandedAppeals.has(r.id)) ? 'expanded' : '';
 
           const dialogHtml = msgsArr.length
             ? msgsArr.map(m => `
@@ -2364,33 +2383,35 @@
             : '<div style="font-size:0.8rem;color:var(--muted);">В этой теме пока нет ответов. Напишите ниже, чтобы отправить сообщение в ветку Discord.</div>';
 
           return `
-            <div class="my-report-card ${isOpen}" data-appeal-id="${r.id}">
+            <div class="my-report-card ${isOpen}" ${r.isAppeal ? `data-appeal-id="${r.id}"` : ''}>
               <div class="my-report-top">
                 <div>
                   <strong style="color:#fff;">На игрока: ${r.target}</strong>
                   <span style="color:var(--muted);font-size:0.8rem;margin-left:8px;">${r.date || ''}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:8px;">
-                  <span style="font-size:0.78rem;color:var(--muted);">💬 ${msgsArr.length}</span>
+                  ${r.isAppeal ? `<span style="font-size:0.78rem;color:var(--muted);">💬 ${msgsArr.length}</span>` : ''}
                   <span class="verdict-badge ${status}">${statusLabel}</span>
                 </div>
               </div>
               <div style="font-size:0.85rem;color:#ccc;"><b>Причина:</b> ${r.reason}</div>
               <div style="font-size:0.85rem;color:#aaa;">${r.description}</div>
+              ${r.adminComment ? `<div style="margin-top:4px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:0.82rem;color:#e5e5e5;"><b>Разъяснение администрации:</b> ${r.adminComment}</div>` : ''}
 
-              <div class="report-dialog-box" onclick="event.stopPropagation()">
-                <div class="dialog-messages">${dialogHtml}</div>
-                <form class="dialog-reply-form" data-send-appeal="${r.id}">
-                  <input type="text" class="dialog-reply-input" placeholder="Ответить в тему Discord..." required />
-                  <button type="submit" class="dialog-reply-btn">Отправить</button>
-                </form>
-              </div>
+              ${r.isAppeal ? `
+                <div class="report-dialog-box" onclick="event.stopPropagation()">
+                  <div class="dialog-messages">${dialogHtml}</div>
+                  <form class="dialog-reply-form" data-send-appeal="${r.id}">
+                    <input type="text" class="dialog-reply-input" placeholder="Ответить в тему Discord..." required />
+                    <button type="submit" class="dialog-reply-btn">Отправить</button>
+                  </form>
+                </div>
+              ` : ''}
             </div>
           `;
         }).join('');
 
-        // Разворачивание/сворачивание диалога по клику на карточку жалобы
-        drawer.querySelectorAll('.my-report-card').forEach(card => {
+        drawer.querySelectorAll('.my-report-card[data-appeal-id]').forEach(card => {
           card.addEventListener('click', () => {
             const id = card.dataset.appealId;
             if (expandedAppeals.has(id)) expandedAppeals.delete(id);
@@ -2399,7 +2420,6 @@
           });
         });
 
-        // Отправка ответа из профиля прямо в ветку форума Discord
         drawer.querySelectorAll('.dialog-reply-form').forEach(form => {
           form.addEventListener('submit', async (ev) => {
             ev.preventDefault();
@@ -2409,8 +2429,7 @@
             if (!text) return;
 
             inp.disabled = true;
-            const msgUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals/' + appealId + '/messages.json';
-            await fetch(msgUrl, {
+            await fetch(baseUrl + '/appeals/' + appealId + '/messages.json', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -2430,13 +2449,11 @@
         });
       }
 
-      // Автоматически проверяем новые ответы в открытом профиле каждые 8 секунд
       setInterval(() => {
         if (document.getElementById('panel-profile')?.classList.contains('active')) {
           renderMyReports();
         }
       }, 8000);
-
 
       function updateProfileView() {
         if (!currentUser) return;
@@ -2603,6 +2620,30 @@
         if (!playerWrap.contains(e.target)) playerWrap.classList.remove('open');
         if (!reasonWrap.contains(e.target)) reasonWrap.classList.remove('open');
       });
+          const isAnonChecked = Boolean(document.getElementById('anonReportCheck')?.checked);
+          const proofVal = document.getElementById('evidence')?.value.trim() || '';
+          const appealPayload = {
+            authorId: isAnonChecked ? null : (currentUserId || null),
+            authorName: isAnonChecked ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
+            target: playerNick,
+            reason: reason,
+            description: description,
+            proof: proofVal,
+            date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            verdict: 'pending',
+            threadId: null,
+            messages: {}
+          };
+
+          const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
+          await fetch(appealsDbUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(appealPayload)
+          }).catch(() => {});
+
+          playNotifySound();
+          if (typeof renderMyReports === 'function') renderMyReports();
 
       document.getElementById('reportForm').addEventListener('submit', submitReport);
             // ========== ЗИМНИЙ КЛИКЕР ==========
@@ -3059,123 +3100,28 @@
         `;
       }).join('');
     }
-          function playNotifySound() {
-            try {
-              const AudioCtx = window.AudioContext || window.webkitAudioContext;
-              if (!AudioCtx) return;
-              const ctx = new AudioCtx();
-              const now = ctx.currentTime;
-
-              [587.33, 880].forEach((freq, i) => {
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(freq, now + i * 0.11);
-                gain.gain.setValueAtTime(0.001, now + i * 0.11);
-                gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.11 + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.35);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now + i * 0.11);
-                osc.stop(now + i * 0.11 + 0.36);
-              });
-            } catch (e) {}
-          }
-
-          // Отправляем жалобу в Firebase для создания поста в форуме Appeal и диалога
-          const isAnonChecked = Boolean(document.getElementById('anonReportCheck')?.checked);
-          const proofVal = document.getElementById('evidence')?.value.trim() || '';
-          const appealPayload = {
-            authorId: isAnonChecked ? null : (currentUserId || null),
-            authorName: isAnonChecked ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
-            target: playerNick,
-            reason: reason,
-            description: description,
-            proof: proofVal,
-            date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-            verdict: 'pending',
-            threadId: null,
-            messages: {}
-          };
-
-          const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
-          fetch(appealsDbUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(appealPayload)
-          }).catch(() => {});
-
-          playNotifySound();
-
-       async function submitReport(e) {
-      e.preventDefault();
-      if (!document.getElementById('reason').value) {
-        alert('Пожалуйста, выберите причину жалобы из списка!');
-        return;
-      }
-      // ... остальной код функции submitReport
-
-      const statusEl = document.getElementById('status');
-      const btn = document.getElementById('submitBtn');
-
-      if (!WEBHOOK_URL || WEBHOOK_URL.includes('ВСТАВЬ_СЮДА')) {
-        showStatus('error', 'Webhook не настроен. Вставьте URL в код.');
-        return;
-      }
-
-      const playerNick = document.getElementById('playerNick').value.trim();
-         const isAnon = document.getElementById('anonReportCheck')?.checked;
-const senderName = isAnon
-  ? '🕵️ Анонимная жалоба'
-  : (currentUser ? `${currentUser}${currentUserId ? ` (ID: ${currentUserId})` : ''}` : 'Anonim');
-
-      const reason = document.getElementById('reason').value;
-      const description = document.getElementById('description').value.trim();
-      const evidence = document.getElementById('evidence').value.trim();
-      const reporter = senderName;
-
-      btn.disabled = true;
-      btn.textContent = 'Отправка...';
-
-      const embed = {
-        title: '🚨 Новая жалоба',
-        color: 0x111111,
-        fields: [
-          { name: 'На игрока', value: playerNick, inline: true },
-          { name: 'Причина', value: reason, inline: true },
-          { name: 'От', value: reporter, inline: true },
-          { name: 'Описание', value: description.slice(0, 1020) }
-        ],
-        footer: { text: 'Дикие арбузы · Форма жалоб' },
-        timestamp: new Date().toISOString()
-      };
-
-      if (evidence) {
-        embed.fields.push({ name: 'Доказательства', value: evidence.slice(0, 1020) });
-      }
-
+    // ========== ЗВУК УВЕДОМЛЕНИЙ ==========
+    function playNotifySound() {
       try {
-        const res = await fetch(WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            username: 'Жалобы · Дикие арбузы',
-            embeds: [embed]
-          })
-        });
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
 
-        if (res.ok) {
-          showStatus('success', 'Жалоба отправлена! Администрация скоро рассмотрит.');
-          document.getElementById('reportForm').reset();
-        } else {
-          throw new Error(res.status);
-        }
-      } catch (err) {
-        showStatus('error', 'Не удалось отправить. Попробуйте позже.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Отправить жалобу';
-      }
+        [587.33, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.36);
+        });
+      } catch (e) {}
     }
 
     function showStatus(type, msg) {
