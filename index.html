@@ -3080,10 +3080,10 @@
     async function submitReport(e) {
       e.preventDefault();
 
-      const playerNick = document.getElementById('playerInput').value.trim();
-      const reason = document.getElementById('reasonInput').value.trim();
-      const description = document.getElementById('description').value.trim();
-      const evidence = document.getElementById('evidence')?.value.trim() || '';
+      const playerNick = (document.getElementById('playerInput')?.value || document.querySelector('#reportForm input[type="text"]')?.value || '').trim();
+      const reason = (document.getElementById('reasonInput')?.value || '').trim();
+      const description = (document.getElementById('description')?.value || document.querySelector('#reportForm textarea')?.value || '').trim();
+      const evidence = (document.getElementById('evidence')?.value || '').trim();
       const isAnon = Boolean(document.getElementById('anonReportCheck')?.checked);
 
       if (!playerNick || !reason || !description) {
