@@ -1720,7 +1720,28 @@
     .dialog-reply-btn:hover {
       background: #e5e5e5;
     }
+    /* Кнопка скрытия жалобы в профиле */
+    .hide-report-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
 
+    .hide-report-btn:hover {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #f87171;
+    }
   </style>
 </head>
 <body>
@@ -2307,16 +2328,36 @@
                 let lastKnownMsgTotal = -1;
       const expandedAppeals = new Set();
 
+            let lastKnownMsgTotal = -1;
+      const expandedAppeals = new Set();
+
+      function getHiddenReportsSet() {
+        try {
+          const arr = JSON.parse(localStorage.getItem('arbuz_hidden_reports_' + (currentUserId || 'guest')) || '[]');
+          return new Set(arr);
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function hideReportForMe(repKey) {
+        const hidden = getHiddenReportsSet();
+        hidden.add(repKey);
+        localStorage.setItem('arbuz_hidden_reports_' + (currentUserId || 'guest'), JSON.stringify(Array.from(hidden)));
+        renderMyReports();
+      }
+
       async function renderMyReports() {
         const countEl = document.getElementById('myReportsCount');
         const drawer = document.getElementById('myReportsDrawer');
         if (!drawer || !currentUserId) return;
 
         const baseUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app';
+        const hiddenSet = getHiddenReportsSet();
         let combinedList = [];
         let msgCount = 0;
 
-        // 1. Загружаем новые жалобы из форум-канала Appeal (с диалогами)
+        // 1. Новые жалобы из форум-канала Appeal (с диалогами)
         try {
           const appRes = await fetch(baseUrl + '/appeals.json?t=' + Date.now());
           if (appRes.ok) {
@@ -2324,15 +2365,18 @@
             if (appData && typeof appData === 'object') {
               Object.entries(appData).forEach(([id, val]) => {
                 if (val && val.authorId === currentUserId) {
-                  combinedList.push({ id, isAppeal: true, ...val });
-                  if (val.messages) msgCount += Object.keys(val.messages).length;
+                  const uniqueKey = 'app_' + id;
+                  if (!hiddenSet.has(uniqueKey)) {
+                    combinedList.push({ id, uniqueKey, isAppeal: true, ...val });
+                    if (val.messages) msgCount += Object.keys(val.messages).length;
+                  }
                 }
               });
             }
           }
         } catch (e) {}
 
-        // 2. Подгружаем старые жалобы из канала #reports (чтобы история не пропадала)
+        // 2. Старые жалобы из канала #reports
         try {
           const repRes = await fetch(baseUrl + '/reports.json?t=' + Date.now());
           if (repRes.ok) {
@@ -2340,9 +2384,10 @@
             if (Array.isArray(oldReports)) {
               oldReports.forEach(r => {
                 if (r && r.authorId === currentUserId) {
+                  const uniqueKey = 'rep_' + (r.id || (r.target + '_' + r.date));
                   const alreadyExists = combinedList.some(item => item.target === r.target && item.date === r.date);
-                  if (!alreadyExists) {
-                    combinedList.push({ isAppeal: false, ...r });
+                  if (!alreadyExists && !hiddenSet.has(uniqueKey)) {
+                    combinedList.push({ uniqueKey, isAppeal: false, ...r });
                   }
                 }
               });
@@ -2353,14 +2398,14 @@
         combinedList.reverse();
 
         if (lastKnownMsgTotal !== -1 && msgCount > lastKnownMsgTotal) {
-          playNotifySound();
+          if (typeof playNotifySound === 'function') playNotifySound();
         }
         lastKnownMsgTotal = msgCount;
 
         if (countEl) countEl.textContent = combinedList.length;
 
         if (!combinedList.length) {
-          drawer.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;padding:12px;">У вас пока нет поданных жалоб</div>';
+          drawer.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;padding:12px;">Список жалоб пуст</div>';
           return;
         }
 
@@ -2392,6 +2437,7 @@
                 <div style="display:flex;align-items:center;gap:8px;">
                   ${r.isAppeal ? `<span style="font-size:0.78rem;color:var(--muted);">💬 ${msgsArr.length}</span>` : ''}
                   <span class="verdict-badge ${status}">${statusLabel}</span>
+                  <button type="button" class="hide-report-btn" data-hide-key="${r.uniqueKey}" title="Скрыть жалобу для себя">✕</button>
                 </div>
               </div>
               <div style="font-size:0.85rem;color:#ccc;"><b>Причина:</b> ${r.reason}</div>
@@ -2411,6 +2457,15 @@
           `;
         }).join('');
 
+        // Клик по крестику — скрыть жалобу для себя
+        drawer.querySelectorAll('.hide-report-btn').forEach(btn => {
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            hideReportForMe(btn.dataset.hideKey);
+          });
+        });
+
+        // Разворачивание диалога по клику на карточку
         drawer.querySelectorAll('.my-report-card[data-appeal-id]').forEach(card => {
           card.addEventListener('click', () => {
             const id = card.dataset.appealId;
@@ -2420,6 +2475,7 @@
           });
         });
 
+        // Отправка ответа в ветку форума Discord
         drawer.querySelectorAll('.dialog-reply-form').forEach(form => {
           form.addEventListener('submit', async (ev) => {
             ev.preventDefault();
@@ -2443,18 +2499,11 @@
 
             inp.value = '';
             inp.disabled = false;
-            playNotifySound();
+            if (typeof playNotifySound === 'function') playNotifySound();
             renderMyReports();
           });
         });
       }
-
-      setInterval(() => {
-        if (document.getElementById('panel-profile')?.classList.contains('active')) {
-          renderMyReports();
-        }
-      }, 8000);
-
       function updateProfileView() {
         if (!currentUser) return;
         document.getElementById('profName').textContent = currentUser;
