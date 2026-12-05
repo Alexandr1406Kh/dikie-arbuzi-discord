@@ -2620,31 +2620,7 @@
         if (!playerWrap.contains(e.target)) playerWrap.classList.remove('open');
         if (!reasonWrap.contains(e.target)) reasonWrap.classList.remove('open');
       });
-          const isAnonChecked = Boolean(document.getElementById('anonReportCheck')?.checked);
-          const proofVal = document.getElementById('evidence')?.value.trim() || '';
-          const appealPayload = {
-            authorId: isAnonChecked ? null : (currentUserId || null),
-            authorName: isAnonChecked ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
-            target: playerNick,
-            reason: reason,
-            description: description,
-            proof: proofVal,
-            date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-            verdict: 'pending',
-            threadId: null,
-            messages: {}
-          };
-
-          const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
-          await fetch(appealsDbUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(appealPayload)
-          }).catch(() => {});
-
-          playNotifySound();
-          if (typeof renderMyReports === 'function') renderMyReports();
-
+          
       document.getElementById('reportForm').addEventListener('submit', submitReport);
             // ========== ЗИМНИЙ КЛИКЕР ==========
             // ========== ОБЩИЕ ЛИДЕРБОРДЫ СЕРВЕРА ==========
@@ -3099,6 +3075,95 @@
           </tr>
         `;
       }).join('');
+    }
+        // ========== ОТПРАВКА ЖАЛОБЫ (ВЕБХУК + ФОРУМ APPEAL) ==========
+    async function submitReport(e) {
+      e.preventDefault();
+
+      const playerNick = document.getElementById('playerInput').value.trim();
+      const reason = document.getElementById('reasonInput').value.trim();
+      const description = document.getElementById('description').value.trim();
+      const evidence = document.getElementById('evidence')?.value.trim() || '';
+      const isAnon = Boolean(document.getElementById('anonReportCheck')?.checked);
+
+      if (!playerNick || !reason || !description) {
+        if (typeof showStatus === 'function') showStatus('error', 'Заполните все обязательные поля (*)');
+        return;
+      }
+
+      const btn = document.getElementById('submitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Отправка...';
+      }
+
+      const senderName = isAnon
+        ? '🕵️ Анонимный участник'
+        : (currentUser ? `${currentUser}${currentUserId ? ` (ID: ${currentUserId})` : ''}` : 'Неизвестный');
+
+      try {
+        // 1. Отправка в старый канал #reports через Webhook (если URL указан в коде)
+        if (typeof WEBHOOK_URL === 'string' && WEBHOOK_URL.startsWith('http')) {
+          await fetch(WEBHOOK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              username: 'Жалобы · Дикие арбузы',
+              embeds: [{
+                title: '🚨 Новая жалоба',
+                color: 0xf97316,
+                fields: [
+                  { name: 'На игрока', value: playerNick, inline: true },
+                  { name: 'Причина', value: reason, inline: true },
+                  { name: 'От', value: senderName, inline: true },
+                  { name: 'Описание', value: description, inline: false },
+                  { name: 'Доказательства', value: evidence || 'Не прикреплены', inline: false }
+                ],
+                footer: { text: 'Дикие арбузы · Форма жалоб' },
+                timestamp: new Date().toISOString()
+              }]
+            })
+          }).catch(() => {});
+        }
+
+        // 2. Запись в Firebase /appeals.json для создания поста в форуме Appeal и диалога в профиле
+        const appealPayload = {
+          authorId: isAnon ? null : (currentUserId || null),
+          authorName: isAnon ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
+          target: playerNick,
+          reason: reason,
+          description: description,
+          proof: evidence,
+          date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+          verdict: 'pending',
+          threadId: null,
+          messages: {}
+        };
+
+        const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
+        await fetch(appealsDbUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(appealPayload)
+        });
+
+        document.getElementById('reportForm').reset();
+        const pTrig = document.getElementById('playerTrigger');
+        const rTrig = document.getElementById('reasonTrigger');
+        if (pTrig) { pTrig.textContent = 'Выберите игрока...'; pTrig.classList.add('placeholder'); }
+        if (rTrig) { rTrig.textContent = 'Выберите причину'; rTrig.classList.add('placeholder'); }
+
+        if (typeof playNotifySound === 'function') playNotifySound();
+        if (typeof renderMyReports === 'function') renderMyReports();
+        if (typeof showStatus === 'function') showStatus('success', 'Жалоба успешно отправлена администрации!');
+      } catch (err) {
+        if (typeof showStatus === 'function') showStatus('error', 'Ошибка при отправке жалобы: ' + err.message);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Отправить жалобу';
+        }
+      }
     }
     // ========== ЗВУК УВЕДОМЛЕНИЙ ==========
     function playNotifySound() {
