@@ -1620,6 +1620,106 @@
       color: #f87171;
       border: 1px solid rgba(239, 68, 68, 0.4);
     }
+    /* ========== ДИАЛОГ ВНУТРИ ЖАЛОБЫ В ПРОФИЛЕ ========== */
+    .my-report-card {
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .my-report-card:hover {
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .report-dialog-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      cursor: default;
+    }
+
+    .my-report-card.expanded .report-dialog-box {
+      display: flex;
+    }
+
+    .dialog-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .dialog-msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      line-height: 1.4;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .dialog-msg.from-site {
+      background: rgba(249, 115, 22, 0.08);
+      border-color: rgba(249, 115, 22, 0.25);
+      align-self: flex-end;
+      max-width: 88%;
+    }
+
+    .dialog-msg.from-discord {
+      background: rgba(56, 189, 248, 0.08);
+      border-color: rgba(56, 189, 248, 0.25);
+      align-self: flex-start;
+      max-width: 88%;
+    }
+
+    .dialog-msg-meta {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-bottom: 3px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dialog-reply-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .dialog-reply-input {
+      flex: 1;
+      background: #050505;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #fff;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .dialog-reply-input:focus {
+      border-color: #fff;
+    }
+
+    .dialog-reply-btn {
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      padding: 0 14px;
+      font-weight: 600;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .dialog-reply-btn:hover {
+      background: #e5e5e5;
+    }
 
   </style>
 </head>
@@ -1781,6 +1881,7 @@
                 <label for="evidence">Доказательства (ссылки)</label>
                 <textarea id="evidence" placeholder="Ссылки на скрины, видео, сообщения..." maxlength="1000"></textarea>
               </div>
+              
             <label class="anon-toggle-row" for="anonReportCheck">
               <div class="anon-toggle-info">
                 <span class="anon-toggle-title">🕵️ Отправить анонимно</span>
@@ -2203,49 +2304,138 @@
           return [];
         }
       }
+           let lastKnownMsgTotal = -1;
+      const expandedAppeals = new Set();
+
       async function renderMyReports() {
         const countEl = document.getElementById('myReportsCount');
         const drawer = document.getElementById('myReportsDrawer');
         if (!drawer || !currentUserId) return;
 
         let list = [];
+        let msgCount = 0;
         try {
-          const repUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/reports.json?t=' + Date.now();
-          const res = await fetch(repUrl);
+          const appUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json?t=' + Date.now();
+          const res = await fetch(appUrl);
           if (res.ok) {
-            const allReports = await res.json();
-            if (Array.isArray(allReports)) {
-              list = allReports.filter(r => r && r.authorId === currentUserId);
+            const data = await res.json();
+            if (data && typeof data === 'object') {
+              list = Object.entries(data)
+                .map(([id, val]) => ({ id, ...val }))
+                .filter(r => r && r.authorId === currentUserId)
+                .reverse();
+
+              list.forEach(r => {
+                if (r.messages) msgCount += Object.keys(r.messages).length;
+              });
             }
           }
         } catch (e) {}
 
+        // Если пришло новое сообщение в ветку — проигрываем мягкий звук уведомления
+        if (lastKnownMsgTotal !== -1 && msgCount > lastKnownMsgTotal) {
+          playNotifySound();
+        }
+        lastKnownMsgTotal = msgCount;
+
         if (countEl) countEl.textContent = list.length;
 
         if (!list.length) {
-          drawer.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;padding:12px;">В канале #reports пока нет ваших жалоб</div>';
+          drawer.innerHTML = '<div style="color:var(--muted);font-size:0.88rem;padding:12px;">У вас пока нет поданных жалоб</div>';
           return;
         }
 
         drawer.innerHTML = list.map(r => {
           const status = r.verdict || 'pending';
           const statusLabel = status === 'approved' ? 'APPROVED' : (status === 'rejected' ? 'REJECTED' : 'PENDING');
+          const msgsArr = r.messages ? Object.values(r.messages) : [];
+          const isOpen = expandedAppeals.has(r.id) ? 'expanded' : '';
+
+          const dialogHtml = msgsArr.length
+            ? msgsArr.map(m => `
+                <div class="dialog-msg ${m.from === 'site' ? 'from-site' : 'from-discord'}">
+                  <div class="dialog-msg-meta">
+                    <strong>${m.sender}</strong>
+                    <span>${m.time || ''}</span>
+                  </div>
+                  <div>${m.text}</div>
+                </div>
+              `).join('')
+            : '<div style="font-size:0.8rem;color:var(--muted);">В этой теме пока нет ответов. Напишите ниже, чтобы отправить сообщение в ветку Discord.</div>';
+
           return `
-            <div class="my-report-card">
+            <div class="my-report-card ${isOpen}" data-appeal-id="${r.id}">
               <div class="my-report-top">
                 <div>
                   <strong style="color:#fff;">На игрока: ${r.target}</strong>
-                  <span style="color:var(--muted);font-size:0.8rem;margin-left:8px;">${r.date}</span>
+                  <span style="color:var(--muted);font-size:0.8rem;margin-left:8px;">${r.date || ''}</span>
                 </div>
-                <span class="verdict-badge ${status}">${statusLabel}</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:0.78rem;color:var(--muted);">💬 ${msgsArr.length}</span>
+                  <span class="verdict-badge ${status}">${statusLabel}</span>
+                </div>
               </div>
               <div style="font-size:0.85rem;color:#ccc;"><b>Причина:</b> ${r.reason}</div>
               <div style="font-size:0.85rem;color:#aaa;">${r.description}</div>
-              ${r.adminComment ? `<div style="margin-top:4px;padding:8px 10px;background:rgba(255,255,255,0.04);border-radius:8px;font-size:0.82rem;color:#e5e5e5;"><b>Разъяснение администрации:</b> ${r.adminComment}</div>` : ''}
+
+              <div class="report-dialog-box" onclick="event.stopPropagation()">
+                <div class="dialog-messages">${dialogHtml}</div>
+                <form class="dialog-reply-form" data-send-appeal="${r.id}">
+                  <input type="text" class="dialog-reply-input" placeholder="Ответить в тему Discord..." required />
+                  <button type="submit" class="dialog-reply-btn">Отправить</button>
+                </form>
+              </div>
             </div>
           `;
         }).join('');
+
+        // Разворачивание/сворачивание диалога по клику на карточку жалобы
+        drawer.querySelectorAll('.my-report-card').forEach(card => {
+          card.addEventListener('click', () => {
+            const id = card.dataset.appealId;
+            if (expandedAppeals.has(id)) expandedAppeals.delete(id);
+            else expandedAppeals.add(id);
+            card.classList.toggle('expanded');
+          });
+        });
+
+        // Отправка ответа из профиля прямо в ветку форума Discord
+        drawer.querySelectorAll('.dialog-reply-form').forEach(form => {
+          form.addEventListener('submit', async (ev) => {
+            ev.preventDefault();
+            const appealId = form.dataset.sendAppeal;
+            const inp = form.querySelector('.dialog-reply-input');
+            const text = inp.value.trim();
+            if (!text) return;
+
+            inp.disabled = true;
+            const msgUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals/' + appealId + '/messages.json';
+            await fetch(msgUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                from: 'site',
+                sender: currentUser || 'Игрок',
+                text: text,
+                time: new Date().toLocaleString('ru', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }),
+                syncedToDiscord: false
+              })
+            }).catch(() => {});
+
+            inp.value = '';
+            inp.disabled = false;
+            playNotifySound();
+            renderMyReports();
+          });
+        });
       }
+
+      // Автоматически проверяем новые ответы в открытом профиле каждые 8 секунд
+      setInterval(() => {
+        if (document.getElementById('panel-profile')?.classList.contains('active')) {
+          renderMyReports();
+        }
+      }, 8000);
 
 
       function updateProfileView() {
@@ -2870,6 +3060,29 @@
       }).join('');
     }
 
+          // Отправляем жалобу в Firebase для создания поста в форуме Appeal и диалога
+         const proofVal = document.getElementById('evidence')?.value.trim() || '';
+          const appealPayload = {
+            authorId: isAnon ? null : (currentUserId || null),
+            authorName: isAnon ? '🕵️ Анонимный участник' : (currentUser || 'Игрок'),
+            target: playerNick,
+            reason: reason,
+            description: description,
+            proof: proofVal,
+            date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+            verdict: 'pending',
+            threadId: null,
+            messages: {}
+          };
+
+          const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
+          fetch(appealsDbUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(appealPayload)
+          }).catch(() => {});
+
+          playNotifySound();
 
        async function submitReport(e) {
       e.preventDefault();
