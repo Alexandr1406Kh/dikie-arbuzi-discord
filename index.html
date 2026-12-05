@@ -1774,31 +1774,47 @@
     }
 
        /* Полноэкранная волна с качественным флагом (развёртывание и свёртывание) */
+       /* Полноэкранная волна с флагом (развёртывание и свёртывание) */
     #flagWaveOverlay {
       position: fixed;
       inset: 0;
       z-index: 99999;
       pointer-events: none;
-      clip-path: circle(0px at 90% 30px);
+      clip-path: circle(0px at 85% 32px);
       opacity: 0;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
-      box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.35);
     }
 
-    #flagWaveOverlay.flag-by {
-      background-image: url('https://flagcdn.com');
+       #flagWaveOverlay.flag-by {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 900 450'%3E%3Crect width='900' height='300' fill='%23d22730'/%3E%3Crect y='300' width='900' height='150' fill='%23009739'/%3E%3Crect width='100' height='450' fill='%23ffffff'/%3E%3Cg fill='%23d22730'%3E%3Cpath d='M50 15L85 50 50 85 15 50Z M50 32L68 50 50 68 32 50Z M50 105L85 140 50 175 15 140Z M50 122L68 140 50 158 32 140Z M50 195L85 230 50 265 15 230Z M50 212L68 230 50 248 32 230Z M50 285L85 320 50 355 15 320Z M50 302L68 320 50 338 32 320Z M50 375L85 410 50 445 15 410Z M50 392L68 410 50 428 32 410Z'/%3E%3C/g%3E%3C/svg%3E");
     }
 
     #flagWaveOverlay.flag-ru {
-      background-image: url('https://flagcdn.com');
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 900 600'%3E%3Crect width='900' height='200' fill='%23ffffff'/%3E%3Crect y='200' width='900' height='200' fill='%230039a6'/%3E%3Crect y='400' width='900' height='200' fill='%23d52b1e'/%3E%3C/svg%3E");
     }
 
     #flagWaveOverlay.animating {
       opacity: 1;
       animation: flagExpandAndCollapse 1.05s cubic-bezier(0.65, 0, 0.35, 1) forwards;
     }
+
+    @keyframes flagExpandAndCollapse {
+      0% {
+        clip-path: circle(0px at var(--wave-x, 85%) var(--wave-y, 32px));
+      }
+      45% {
+        clip-path: circle(160vmax at var(--wave-x, 85%) var(--wave-y, 32px));
+      }
+      55% {
+        clip-path: circle(160vmax at var(--wave-x, 85%) var(--wave-y, 32px));
+      }
+      100% {
+        clip-path: circle(0px at var(--wave-x, 85%) var(--wave-y, 32px));
+      }
+    }
+
 
     @keyframes flagExpandAndCollapse {
       0% {
