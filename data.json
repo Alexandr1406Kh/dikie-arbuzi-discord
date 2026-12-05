@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-05T20:46:52.271Z",
+  "updatedAt": "2026-12-05T21:10:22.970Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
-    "totalMessages": 5237,
+    "totalMessages": 5241,
     "totalVoiceHours": 0,
-    "totalLinks": 522,
-    "onlineNow": 15
+    "totalLinks": 523,
+    "onlineNow": 16
   },
   "members": [
     {
@@ -36,7 +36,7 @@
       "role": "🪪𝐂𝐚𝐫𝐝 𝐋𝐯𝐥-𝟐",
       "roleColor": "#4d4dd3",
       "rolePosition": 9,
-      "messages": 869,
+      "messages": 872,
       "voice": 0,
       "avatar": "ВТОРНИК ✿",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1372996495858733077/a72b0f179ed52a4bf4783d5ed461f6db.png?size=64",
@@ -58,7 +58,7 @@
       "role": "Играл в GTA6",
       "roleColor": "#e91e63",
       "rolePosition": 16,
-      "messages": 389,
+      "messages": 390,
       "voice": 0,
       "avatar": "ПИСКАРЬ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1511730101832781922/0362ff3f1e65ee4d471942762fad49bc.png?size=64",
@@ -95,7 +95,7 @@
       "voice": 0,
       "avatar": "ЗАТЕМ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1465048448998047745/b9a3f4aae979b6c2eff06c9ca8460ee4.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "чай",
