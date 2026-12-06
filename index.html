@@ -1830,27 +1830,33 @@
         clip-path: circle(0px at var(--wave-x, 85%) var(--wave-y, 32px));
       }
     }
-    /* Тёмный минималистичный скроллбар в диалоге жалоб */
+    /* Тёмный скроллбар для Chromium / Яндекс.Браузера */
     .dialog-messages {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+      scrollbar-width: thin !important;
+      scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.03) !important;
     }
 
     .dialog-messages::-webkit-scrollbar {
-      width: 5px;
+      width: 6px !important;
+      height: 6px !important;
+    }
+
+    .dialog-messages::-webkit-scrollbar-button {
+      display: none !important;
     }
 
     .dialog-messages::-webkit-scrollbar-track {
-      background: transparent;
+      background: rgba(255, 255, 255, 0.03) !important;
+      border-radius: 999px !important;
     }
 
     .dialog-messages::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.22);
-      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25) !important;
+      border-radius: 999px !important;
     }
 
     .dialog-messages::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.45) !important;
     }
 
   </style>
@@ -2600,7 +2606,7 @@
             if (!text) return;
 
             inp.disabled = true;
-            await fetch(baseUrl + '/appeals/' + appealId + '/messages.json', {
+             await fetch(baseUrl + '/appeals/' + appealId + '/messages.json', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
@@ -2611,6 +2617,13 @@
                 syncedToDiscord: false
               })
             }).catch(() => {});
+
+            fetch(baseUrl + '/appeals_ping.json', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: 'true'
+            }).catch(() => {});
+
 
             inp.value = '';
             inp.disabled = false;
@@ -3320,18 +3333,21 @@
           reason: reason,
           description: description,
           proof: evidence,
-          date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
-          verdict: 'pending',
-          threadId: null,
-          messages: {}
+        date: new Date().toLocaleString('ru', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })
         };
-
         const appealsDbUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
         await fetch(appealsDbUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(appealPayload)
         });
+
+        fetch('https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals_ping.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: 'true'
+        }).catch(() => {});
+
 
         document.getElementById('reportForm').reset();
         const pTrig = document.getElementById('playerTrigger');
