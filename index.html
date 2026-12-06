@@ -1786,13 +1786,50 @@
       background-position: center;
       background-repeat: no-repeat;
     }
-
-       #flagWaveOverlay.flag-by {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 900 450'%3E%3Crect width='900' height='300' fill='%23d22730'/%3E%3Crect y='300' width='900' height='150' fill='%23009739'/%3E%3Crect width='100' height='450' fill='%23ffffff'/%3E%3Cg fill='%23d22730'%3E%3Cpath d='M50 15L85 50 50 85 15 50Z M50 32L68 50 50 68 32 50Z M50 105L85 140 50 175 15 140Z M50 122L68 140 50 158 32 140Z M50 195L85 230 50 265 15 230Z M50 212L68 230 50 248 32 230Z M50 285L85 320 50 355 15 320Z M50 302L68 320 50 338 32 320Z M50 375L85 410 50 445 15 410Z M50 392L68 410 50 428 32 410Z'/%3E%3C/g%3E%3C/svg%3E");
+    #flagWaveOverlay.flag-by {
+      background:
+        /* Белая полоса с красным узором слева */
+        repeating-linear-gradient(
+          to bottom,
+          #d22730 0px, #d22730 14px,
+          #ffffff 14px, #ffffff 28px
+        ) left center / 72px 100% no-repeat,
+        /* Красная верхняя 2/3 и зелёная нижняя 1/3 */
+        linear-gradient(
+          to bottom,
+          #d22730 0%,
+          #d22730 66.66%,
+          #009739 66.66%,
+          #009739 100%
+        );
     }
 
     #flagWaveOverlay.flag-ru {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 900 600'%3E%3Crect width='900' height='200' fill='%23ffffff'/%3E%3Crect y='200' width='900' height='200' fill='%230039a6'/%3E%3Crect y='400' width='900' height='200' fill='%23d52b1e'/%3E%3C/svg%3E");
+      background: linear-gradient(
+        to bottom,
+        #ffffff 0%,
+        #ffffff 33.33%,
+        #0039a6 33.33%,
+        #0039a6 66.66%,
+        #d52b1e 66.66%,
+        #d52b1e 100%
+      );
+    }
+
+    /* Мини-флаг внутри кнопки языка в шапке вместо Windows-букв RU RU */
+    .mini-flag {
+      display: inline-block;
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+      background: linear-gradient(to bottom, #fff 0% 33.3%, #0039a6 33.3% 66.6%, #d52b1e 66.6% 100%);
+    }
+
+    .mini-flag.by {
+      background:
+        linear-gradient(to right, #fff 0% 18%, transparent 18%),
+        linear-gradient(to bottom, #d22730 0% 66.6%, #009739 66.6% 100%);
     }
 
     #flagWaveOverlay.animating {
@@ -1863,6 +1900,11 @@
       display: none !important;
       opacity: 0 !important;
       background: none !important;
+    }
+    div[style*="radial-gradient"] {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
   </style>
@@ -2574,10 +2616,16 @@
               ${r.isAppeal ? `
                 <div class="report-dialog-box" onclick="event.stopPropagation()">
                   <div class="dialog-messages">${dialogHtml}</div>
-                  <form class="dialog-reply-form" data-send-appeal="${r.id}">
-                    <input type="text" class="dialog-reply-input" placeholder="Ответить в тему Discord..." required />
-                    <button type="submit" class="dialog-reply-btn">Отправить</button>
-                  </form>
+                     ${status === 'pending' ? `
+                    <form class="dialog-reply-form" data-send-appeal="${r.id}">
+                      <input type="text" class="dialog-reply-input" placeholder="Ответить в тему Discord..." required />
+                      <button type="submit" class="dialog-reply-btn">Отправить</button>
+                    </form>
+                  ` : `
+                    <div style="text-align:center;font-size:0.8rem;color:var(--muted);padding:9px;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid rgba(255,255,255,0.08);">
+                      🔒 Обсуждение закрыто после вынесения вердикта
+                    </div>
+                  `}
                 </div>
               ` : ''}
             </div>
@@ -2638,24 +2686,23 @@
           });
         });
       }
-                // Мгновенное обновление чата и вердиктов без перезагрузки страницы (через поток Firebase)
-      if (!window._appealsStreamStarted) {
-        window._appealsStreamStarted = true;
-        const streamUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
-        try {
-          const evtSource = new EventSource(streamUrl);
-          const onRemoteUpdate = () => {
-            if (!currentUserId) return;
-            const activeEl = document.activeElement;
-            if (activeEl && activeEl.classList.contains('dialog-reply-input') && activeEl.value.trim() !== '') {
-              return;
-            }
-            renderMyReports().then(() => {
-              document.querySelectorAll('.my-report-card.expanded .dialog-messages').forEach(box => {
-                box.scrollTop = box.scrollHeight;
-              });
+
+      // Автоматическое обновление диалогов и статусов каждые 4 секунды без перезагрузки
+      if (!window._appealsPollStarted) {
+        window._appealsPollStarted = true;
+        setInterval(() => {
+          if (!currentUserId) return;
+          const activeEl = document.activeElement;
+          if (activeEl && activeEl.classList.contains('dialog-reply-input') && activeEl.value.trim() !== '') {
+            return;
+          }
+          renderMyReports().then(() => {
+            document.querySelectorAll('.my-report-card.expanded .dialog-messages').forEach(box => {
+              box.scrollTop = box.scrollHeight;
             });
-          };
+          });
+        }, 4000);
+      }
           evtSource.addEventListener('put', onRemoteUpdate);
           evtSource.addEventListener('patch', onRemoteUpdate);
         } catch (e) {}
@@ -3476,11 +3523,14 @@
       }
 
       // Обновляем кнопку в шапке
-      const flagIcon = document.getElementById('langFlagIcon');
+           const flagIcon = document.getElementById('langFlagIcon');
       const codeLabel = document.getElementById('langCodeLabel');
-      if (flagIcon) flagIcon.textContent = targetLang === 'by' ? '🇧🇾' : '🇷🇺';
+      if (flagIcon) {
+        flagIcon.textContent = '';
+        flagIcon.className = targetLang === 'by' ? 'mini-flag by' : 'mini-flag';
+      }
       if (codeLabel) codeLabel.textContent = targetLang === 'by' ? 'BY' : 'RU';
-    }
+
 
     const langBtn = document.getElementById('langSwitchBtn');
     const waveOverlay = document.getElementById('flagWaveOverlay');
