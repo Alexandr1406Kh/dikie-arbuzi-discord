@@ -3563,6 +3563,8 @@
 }
         }
       }
-  </script>
+       if (typeof initApp === 'function') initApp();
+      if (typeof initProfileSystem === 'function') initProfileSystem();
+    </script>
 </body>
 </html>
