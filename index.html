@@ -1830,6 +1830,28 @@
         clip-path: circle(0px at var(--wave-x, 85%) var(--wave-y, 32px));
       }
     }
+    /* Тёмный минималистичный скроллбар в диалоге жалоб */
+    .dialog-messages {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .dialog-messages::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .dialog-messages::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .dialog-messages::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .dialog-messages::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
 
   </style>
 </head>
@@ -2596,6 +2618,27 @@
             renderMyReports();
           });
         });
+      }
+            // Мгновенное обновление чата при появлении новых ответов из Discord (через поток Firebase)
+      if (currentUserId && !window._appealsStreamStarted) {
+        window._appealsStreamStarted = true;
+        const streamUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
+        try {
+          const evtSource = new EventSource(streamUrl);
+          const onRemoteUpdate = () => {
+            const activeEl = document.activeElement;
+            if (activeEl && activeEl.classList.contains('dialog-reply-input') && activeEl.value.trim() !== '') {
+              return;
+            }
+            renderMyReports().then(() => {
+              document.querySelectorAll('.my-report-card.expanded .dialog-messages').forEach(box => {
+                box.scrollTop = box.scrollHeight;
+              });
+            });
+          };
+          evtSource.addEventListener('put', onRemoteUpdate);
+          evtSource.addEventListener('patch', onRemoteUpdate);
+        } catch (e) {}
       }
       function updateProfileView() {
         if (!currentUser) return;
