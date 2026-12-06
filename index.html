@@ -2278,6 +2278,9 @@
 
   <script>
         var tableSort = window.tableSort || { col: 'messages', dir: 'desc' };
+        var currentUserId = window.currentUserId || null;
+    var currentUser = window.currentUser || null;
+
     // ================== CONFIG ==================
     const WEBHOOK_URL = "https://discord.com/api/webhooks/1571965002288734311/nLolnQpcNLsmDxvmo9me3bvmzp11uEuCAcysWjs_FDI7YvF3UoKf07IerEW63clfT_Di";
     // ============================================
@@ -2425,7 +2428,6 @@
     const DISCORD_CLIENT_ID = '1571925563931885671';
     const TARGET_GUILD_ID = '1529397921445842964';
     const REDIRECT_URI = window.location.origin + window.location.pathname;
-    let currentUser = null;
 
     // ========== APP INIT ==========
     async function initApp() {
@@ -3209,7 +3211,6 @@
         btn.textContent = 'Войти через Discord';
       }
     }
-    let currentUserId = null;
     let currentUserAvatar = '';
 
     function setUser(name, userId, avatarHash) {
