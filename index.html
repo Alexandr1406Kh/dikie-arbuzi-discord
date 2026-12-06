@@ -1906,6 +1906,31 @@
       opacity: 0 !important;
       pointer-events: none !important;
     }
+.refresh-reports-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e5e7eb;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.refresh-reports-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.refresh-reports-btn.spinning svg {
+  animation: spinRefresh 0.7s linear infinite;
+}
+@keyframes spinRefresh {
+  to { transform: rotate(360deg); }
+}
 
   </style>
 </head>
@@ -2260,11 +2285,16 @@
           </div>
         </div>
 
-        <button type="button" class="profile-reports-btn" id="toggleMyReportsBtn">
-          <span>📋 Мои жалобы (<span id="myReportsCount">0</span>)</span>
-          <span class="arrow-icon">▼</span>
-        </button>
-
+        <div style="display:flex;align-items:center;gap:10px;">
+  <button type="button" class="profile-reports-btn" id="toggleMyReportsBtn" style="flex:1;">
+    <span>📋 Мои жалобы (<span id="myReportsCount">0</span>)</span>
+    <span class="arrow-icon">▼</span>
+  </button>
+  <button type="button" id="refreshReportsBtn" class="refresh-reports-btn" title="Обновить жалобы">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+    <span>Обновить</span>
+  </button>
+</div>
         <div class="my-reports-drawer" id="myReportsDrawer">
           <div style="color:var(--muted);font-size:0.88rem;padding:12px;">Вы ещё не отправляли жалоб</div>
         </div>
@@ -2665,7 +2695,6 @@
             const inp = form.querySelector('.dialog-reply-input');
             const text = inp.value.trim();
             if (!text) return;
-
             inp.disabled = true;
              await fetch(baseUrl + '/appeals/' + appealId + '/messages.json', {
               method: 'POST',
@@ -2697,19 +2726,24 @@
       // Автоматическое обновление диалогов и статусов каждые 4 секунды без перезагрузки
       if (!window._appealsPollStarted) {
         window._appealsPollStarted = true;
-        setInterval(() => {
-          if (!currentUserId) return;
-          const activeEl = document.activeElement;
-          if (activeEl && activeEl.classList.contains('dialog-reply-input') && activeEl.value.trim() !== '') {
-            return;
-          }
-          renderMyReports().then(() => {
-            document.querySelectorAll('.my-report-card.expanded .dialog-messages').forEach(box => {
-              box.scrollTop = box.scrollHeight;
-            });
-          });
-        }, 4000);
       }
+    const refreshReportsBtn = document.getElementById('refreshReportsBtn');
+    if (refreshReportsBtn) {
+      refreshReportsBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        if (refreshReportsBtn.classList.contains('spinning')) return;
+        refreshReportsBtn.classList.add('spinning');
+        try {
+          await renderMyReports();
+          document.querySelectorAll('.my-report-card.expanded .dialog-messages').forEach(box => {
+            box.scrollTop = box.scrollHeight;
+          });
+        } finally {
+          setTimeout(() => refreshReportsBtn.classList.remove('spinning'), 350);
+        }
+      });
+    }
+
       function updateProfileView() {
         if (!currentUser) return;
         document.getElementById('profName').textContent = currentUser;
@@ -3533,7 +3567,7 @@
     const langBtn = document.getElementById('langSwitchBtn');
     const waveOverlay = document.getElementById('flagWaveOverlay');
 
-    if (langBtn && waveOverlay) {
+    if (langBtn) {
       // При загрузке страницы сразу применяем сохранённый язык без анимации
       if (currentLang === 'by') {
         setTimeout(() => applyPageLanguage('by'), 400);
