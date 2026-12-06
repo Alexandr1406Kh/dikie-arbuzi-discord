@@ -2277,6 +2277,7 @@
   </div>
 
   <script>
+        var tableSort = window.tableSort || { col: 'messages', dir: 'desc' };
     // ================== CONFIG ==================
     const WEBHOOK_URL = "https://discord.com/api/webhooks/1571965002288734311/nLolnQpcNLsmDxvmo9me3bvmzp11uEuCAcysWjs_FDI7YvF3UoKf07IerEW63clfT_Di";
     // ============================================
@@ -3256,7 +3257,7 @@
       `).join('');
     }
 
-    let tableSort = { key: null, dir: 'desc' };
+    window tableSort = { key: null, dir: 'desc' };
 
     function renderMembers(list) {
       const tbody = document.getElementById('membersBody');
