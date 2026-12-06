@@ -2465,6 +2465,9 @@
 
     // ========== APP INIT ==========
     async function initApp() {
+        if (window._appInitialized) return;
+  window._appInitialized = true;
+
       // Настройка вкладок и интерфейса
       document.querySelectorAll('.tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -3478,9 +3481,6 @@
       el.className = 'status ' + type;
       el.textContent = msg;
     }
-
-    // Start
-    runLoader();
         // ========== ПЕРЕКЛЮЧЕНИЕ ЯЗЫКОВ (RU / BY) С ВОЛНОЙ ФЛАГА ==========
     const BY_DICTIONARY = {
       'Панель сервера': 'Панэль сервера',
