@@ -2703,10 +2703,6 @@
           });
         }, 4000);
       }
-          evtSource.addEventListener('put', onRemoteUpdate);
-          evtSource.addEventListener('patch', onRemoteUpdate);
-        } catch (e) {}
-      }
       function updateProfileView() {
         if (!currentUser) return;
         document.getElementById('profName').textContent = currentUser;
