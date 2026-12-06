@@ -2722,11 +2722,6 @@
           });
         });
       }
-
-      // Автоматическое обновление диалогов и статусов каждые 4 секунды без перезагрузки
-      if (!window._appealsPollStarted) {
-        window._appealsPollStarted = true;
-      }
     const refreshReportsBtn = document.getElementById('refreshReportsBtn');
     if (refreshReportsBtn) {
       refreshReportsBtn.addEventListener('click', async (e) => {
@@ -3217,37 +3212,41 @@
 
       const discordApi = 'https://discord' + '.com/api/v10';
 
-      try {
-        // 1. Получаем профиль пользователя Discord
-        const userRes = await fetch(discordApi + '/users/@me', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (!userRes.ok) throw new Error('Сессия устарела. Войди заново.');
-        const user = await userRes.json();
+        try {
+    // 1. Получаем профиль пользователя Discord (таймаут 7 сек)
+    const userRes = await fetch(discordApi + '/users/@me', {
+      headers: { Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!userRes.ok) throw new Error('Сессия устарела. Войди заново.');
+    const user = await userRes.json();
 
-        // 2. Получаем список серверов пользователя и ищем наш сервер
-        const guildsRes = await fetch(discordApi + '/users/@me/guilds', {
-          headers: { Authorization: 'Bearer ' + token }
-        });
-        if (!guildsRes.ok) throw new Error('Не удалось проверить список серверов.');
-        const guilds = await guildsRes.json();
+    // 2. Получаем список серверов пользователя и ищем наш сервер
+    const guildsRes = await fetch(discordApi + '/users/@me/guilds', {
+      headers: { Authorization: 'Bearer ' + token },
+      signal: AbortSignal.timeout(7000)
+    });
+    if (!guildsRes.ok) throw new Error('Не удалось проверить список серверов.');
+    const guilds = await guildsRes.json();
 
-        const isMember = guilds.some(g => g.id === TARGET_GUILD_ID);
-        if (!isMember) {
-          sessionStorage.removeItem('da_discord_token');
-          throw new Error('Доступ запрещён: тебя нет на Discord-сервере «Дикие арбузы»!');
-        }
+    const isMember = guilds.some(g => g.id === TARGET_GUILD_ID);
+    if (!isMember) {
+      throw new Error('Доступ запрещён: тебя нет на Discord-сервере «Дикие арбузы»!');
+    }
 
-        // 3. Пользователь на сервере — пускаем на сайт!
-        currentUser = user.global_name || user.username;
-        setUser(currentUser, user.id, user.avatar);
-        modal.classList.remove('show');
-      } catch (err) {
-        error.textContent = err.message;
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Войти через Discord';
-      }
+    // 3. Пользователь на сервере — пускаем на сайт!
+    currentUser = user.global_name || user.username;
+    setUser(currentUser, user.id, user.avatar);
+    modal.classList.remove('show');
+  } catch (err) {
+    sessionStorage.removeItem('da_discord_token');
+    error.textContent = err.name === 'TimeoutError'
+      ? 'Discord не отвечает (проверь соединение/VPN) и нажми «Войти через Discord».'
+      : err.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Войти через Discord';
+  }
     }
 
     function setUser(name, userId, avatarHash) {
