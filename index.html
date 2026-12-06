@@ -1858,6 +1858,12 @@
     .dialog-messages::-webkit-scrollbar-thumb:hover {
       background: rgba(255, 255, 255, 0.45) !important;
     }
+    /* Отключаем эффект белого круга вокруг курсора */
+    #cursorGlow, .cursor-glow, #mouseGlow, .mouse-glow, body::before {
+      display: none !important;
+      opacity: 0 !important;
+      background: none !important;
+    }
 
   </style>
 </head>
@@ -2632,13 +2638,14 @@
           });
         });
       }
-            // Мгновенное обновление чата при появлении новых ответов из Discord (через поток Firebase)
-      if (currentUserId && !window._appealsStreamStarted) {
+                // Мгновенное обновление чата и вердиктов без перезагрузки страницы (через поток Firebase)
+      if (!window._appealsStreamStarted) {
         window._appealsStreamStarted = true;
         const streamUrl = 'https://' + 'arbuzniy-zabiaka-default-rtdb.' + 'europe-west1.' + 'firebasedatabase' + '.app/appeals.json';
         try {
           const evtSource = new EventSource(streamUrl);
           const onRemoteUpdate = () => {
+            if (!currentUserId) return;
             const activeEl = document.activeElement;
             if (activeEl && activeEl.classList.contains('dialog-reply-input') && activeEl.value.trim() !== '') {
               return;
