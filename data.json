@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-06T09:00:59.265Z",
+  "updatedAt": "2026-12-06T19:46:56.222Z",
   "server": {
     "foundedDisplay": "июль 2026",
     "totalMembers": 26,
-    "totalMessages": 5249,
+    "totalMessages": 5253,
     "totalVoiceHours": 0,
-    "totalLinks": 525,
-    "onlineNow": 7
+    "totalLinks": 527,
+    "onlineNow": 11
   },
   "members": [
     {
@@ -29,7 +29,7 @@
       "voice": 0,
       "avatar": "MAX0N4KK",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1399149928789577968/bcc08189decbbf515b800b18d5dd9149.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "вторник ✿",
@@ -40,7 +40,7 @@
       "voice": 0,
       "avatar": "ВТОРНИК ✿",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1372996495858733077/a72b0f179ed52a4bf4783d5ed461f6db.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "! moonlit",
@@ -58,7 +58,7 @@
       "role": "Играл в GTA6",
       "roleColor": "#e91e63",
       "rolePosition": 16,
-      "messages": 396,
+      "messages": 398,
       "voice": 0,
       "avatar": "ПИСКАРЬ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1511730101832781922/0362ff3f1e65ee4d471942762fad49bc.png?size=64",
@@ -80,7 +80,7 @@
       "role": "SuperAdm",
       "roleColor": "#f1c40f",
       "rolePosition": 15,
-      "messages": 247,
+      "messages": 249,
       "voice": 0,
       "avatar": "𝟐𝟎 𝐅𝐏𝐒 𝐌𝐎𝐍𝐒𝐓𝐑",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1025489286549737522/aadf68292d62dc0ec2121655b3159a74.png?size=64",
@@ -139,7 +139,7 @@
       "voice": 0,
       "avatar": "PARADIMETILOMINOBENZALDEGIT",
       "avatarUrl": "https://cdn.discordapp.com/avatars/590583206177407016/ff9ba54c22e84a802c7662c3bd296347.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "НЕ матвей",
@@ -150,7 +150,7 @@
       "voice": 0,
       "avatar": "НЕ МАТВЕЙ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1520870158300872956/1f58968f1b6096153cdec0dc1fb5b9a6.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "артем",
@@ -161,7 +161,7 @@
       "voice": 0,
       "avatar": "АРТЕМ",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1520854611530092614/0c5f6aa98d6a2237ea733c4848b5b12a.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "Barracuda",
@@ -194,7 +194,7 @@
       "voice": 0,
       "avatar": "MILEDIANA",
       "avatarUrl": "https://cdn.discordapp.com/avatars/430827331351871519/8230909996810db43fd4bd8fea2ce04a.png?size=64",
-      "online": false
+      "online": true
     },
     {
       "name": "Гоша",
@@ -238,7 +238,7 @@
       "voice": 0,
       "avatar": "МАКС",
       "avatarUrl": "https://cdn.discordapp.com/avatars/1410670158208569505/c6d8e6a1e8c15ae5566ad91e0629c7b9.png?size=64",
-      "online": true
+      "online": false
     },
     {
       "name": "Тимурик",
@@ -293,7 +293,7 @@
       "voice": 0,
       "avatar": "FREEZE",
       "avatarUrl": "https://cdn.discordapp.com/avatars/235095629846675458/a_6e7b098090a83bf3c142fc76762306fa.gif?size=64",
-      "online": false
+      "online": true
     }
   ]
 }
